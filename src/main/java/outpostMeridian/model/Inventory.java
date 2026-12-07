@@ -13,7 +13,7 @@ public class Inventory {
     private final int MAX_SLOTS = 160;
     private final double MAX_WEIGHT = 60.0;
 
-    public Inventory(int credit, List<InventorySlot> slots, Equipment mainHand, Equipment offHand) {
+    public Inventory() {
         this.credit = 500;
         this.slots = new ArrayList<>();
         this.mainHand = null;
@@ -21,12 +21,16 @@ public class Inventory {
 
         for(int i = 0; i < MAX_SLOTS; i++) {
             boolean unlockedFromStart = i < 40;
-            slots.add(new InventorySlot(i, null, 0, unlockedFromStart));
+            this.slots.add(new InventorySlot(i, null, 0, unlockedFromStart));
         }
     }
 
-    public int getCredit() {
+    public int getCredits() {
         return credit;
+    }
+
+    public void setCredits(int credit) {
+        this.credit = credit;
     }
 
     public void addCredits(int amount) {

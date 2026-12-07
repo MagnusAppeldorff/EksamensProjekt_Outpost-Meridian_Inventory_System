@@ -7,11 +7,6 @@ import outpostMeridian.repository.InventoryRepository;
 import outpostMeridian.repository.ItemRepository;
 import outpostMeridian.service.InventoryService;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.Statement;
-
 public class Main {
     public static void main(String[] args) {
         DatabaseConnection dbConnection = new DatabaseConnection();
@@ -22,7 +17,6 @@ public class Main {
         GameCli gameCli = new GameCli(gameFacade);
 
         gameCli.start();
-        //printAllItemsFromDatabase();
     }
 }
 

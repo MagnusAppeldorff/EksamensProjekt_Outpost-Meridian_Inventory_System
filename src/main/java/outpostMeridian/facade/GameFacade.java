@@ -15,7 +15,6 @@ public class GameFacade {
     public GameFacade(InventoryService inventoryService) {
         this.inventoryService = inventoryService;
         this.inventory = new Inventory();
-        // Indlæser automatisk gemte data fra databasen ved opstart
         this.inventoryService.loadInventory(this.inventory);
     }
 
@@ -62,8 +61,7 @@ public class GameFacade {
     }
 
     public boolean upgradeSlots(int extraSlots) {
-        // Sætter prisen til 50 credits pr. ekstra slot
-        return inventoryService.upgradeInventory(inventory, extraSlots, 50);
+        return inventoryService.upgradeInventory(inventory, extraSlots, 100);
     }
 
     public boolean equipItem(int slotIndex) {

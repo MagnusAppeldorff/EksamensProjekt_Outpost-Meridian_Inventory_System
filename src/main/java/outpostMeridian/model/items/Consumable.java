@@ -8,7 +8,7 @@ public class Consumable extends Item {
 
     @Override
     public String getDisplayedDetails() {
-        return name + " [" + category + " | Maks stak: " + maxStack + " | Vægt: " + weight + " kg] Effekt: " + primaryStat + " - " + description;
+        return name + " [" + category + "] | Maks stak: " + maxStack + " | Vægt: " + weight + " kg | Effekt: " + primaryStat + " - " + description;
     }
 }
 

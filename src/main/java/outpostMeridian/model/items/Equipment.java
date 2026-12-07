@@ -14,6 +14,6 @@ public class Equipment extends Item {
 
     @Override
     public String getDisplayedDetails() {
-        return name + " [" + category + " | Hånd: " + handType + " | Vægt: " + weight + " kg] Stat: " + primaryStat + " - " + description;
+        return name + " [" + category + "] | Hånd: " + handType + " | Vægt: " + weight + " kg | Stat: " + primaryStat + " - " + description;
     }
 }

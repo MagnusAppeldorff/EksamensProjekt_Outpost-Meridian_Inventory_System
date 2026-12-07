@@ -5,7 +5,6 @@ import outpostMeridian.model.InventorySlot;
 import outpostMeridian.model.items.Category;
 import outpostMeridian.model.items.Item;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -24,7 +23,7 @@ public class GameCli {
 
         while (running) {
             printMainMenu();
-            int choice = readInt("Vælg en handling: ");
+            int choice = readInt("\nVælg en handling: ");
 
             switch (choice) {
                 case 1 -> showAllDatabaseItems();
@@ -60,31 +59,47 @@ public class GameCli {
         System.out.println("5. Sælg genstand for credits");
         System.out.println("6. Søg eller sorter i inventory");
         System.out.println("7. Udstyr / afmonter håndudstyr");
-        System.out.println("8. Opgrader inventory-pladser (50 credits pr. plads)");
+        System.out.println("8. Opgrader inventory-pladser (100 credits pr. plads)");
         System.out.println("9. Gem fremskridt manuelt");
         System.out.println("0. Gem og afslut");
     }
 
     private void showAllDatabaseItems() {
         System.out.println("\n--- TILGÆNGELIGE GENSTANDE ---");
-        for (Item item : facade.getAllDatabaseItems()) {
-            System.out.println("ID: " + item.getId() + " | " + item.getDisplayedDetails() + " | Værdi: " + item.getValue() + " cr");
+        for (Category category : Category.values()) {
+            System.out.println("\n--- " + category + " ---");
+
+            for (Item item : facade.getAllDatabaseItems()) {
+                if (item.getCategory() == category) {
+                    System.out.println(
+                            "ID: " + item.getId()
+                                    + " | " + item.getDisplayedDetails()
+                                    + " | Værdi: " + item.getValue() + " Credits"
+                    );
+                }
+            }
         }
     }
 
     private void showInventory() {
         System.out.println("\n--- DIT INVENTORY ---");
-        boolean isEmpty = true;
+        System.out.println(facade.getInventoryStatus());
+
         for (InventorySlot slot : facade.getInventorySlots()) {
-            if (slot.isUnlocked() && !slot.isEmpty()) {
-                double stackWeight = slot.getItem().getWeight() * slot.getQuantity();
-                System.out.printf("Slot [%d] (%dx) %s | Samlet vægt: %.2f kg%n",
-                        slot.getSlotIndex(), slot.getQuantity(), slot.getItem().getDisplayedDetails(), stackWeight);
-                isEmpty = false;
+            if (!slot.isUnlocked()) {
+                continue;
             }
-        }
-        if (isEmpty) {
-            System.out.println("Dit inventory er tomt.");
+            System.out.print("Slot " + (slot.getSlotIndex() + 1) + ": ");
+
+            if (slot.isEmpty()) {
+                System.out.println("[Tom]");
+            } else {
+                Item item = slot.getItem();
+                double totalWeight = item.getWeight() * slot.getQuantity();
+                int totalValue = item.getValue() * slot.getQuantity();
+                System.out.printf("%s [%s] | Antal: %d | Vægt: %.2f kg | Værdi: %d Credits%n",
+                        item.getName(), item.getCategory(), slot.getQuantity(), totalWeight, totalValue);
+            }
         }
     }
 
@@ -105,7 +120,7 @@ public class GameCli {
         int slotIndex = readInt("\nIndtast slot-nummer du vil fjerne fra: ");
         int amount = readInt("Indtast antal du vil fjerne: ");
 
-        if (facade.removeItem(slotIndex, amount)) {
+        if (facade.removeItem(slotIndex - 1, amount)) {
             System.out.println("Genstand(e) fjernet.");
         } else {
             System.out.println("Fejl: Ugyldigt slot eller for højt antal.");
@@ -117,7 +132,7 @@ public class GameCli {
         int slotIndex = readInt("\nIndtast slot-nummer du vil sælge fra: ");
         int amount = readInt("Indtast antal du vil sælge: ");
 
-        if (facade.sellItem(slotIndex, amount)) {
+        if (facade.sellItem(slotIndex - 1, amount)) {
             System.out.println("Genstand(e) solgt! Credits er tilføjet.");
         } else {
             System.out.println("Fejl: Kunne ikke sælge fra det valgte slot.");
@@ -174,7 +189,7 @@ public class GameCli {
         } else {
             for (InventorySlot slot : results) {
                 System.out.printf("Slot [%d] (%dx) %s%n",
-                        slot.getSlotIndex(), slot.getQuantity(), slot.getItem().getDisplayedDetails());
+                        (slot.getSlotIndex() + 1), slot.getQuantity(), slot.getItem().getDisplayedDetails());
             }
         }
     }
@@ -187,7 +202,7 @@ public class GameCli {
         if (choice == 1) {
             showInventory();
             int slotIndex = readInt("Indtast slot-nummer på udstyr: ");
-            if (facade.equipItem(slotIndex)) {
+            if (facade.equipItem(slotIndex - 1)) {
                 System.out.println("Udstyr monteret i hånden!");
             } else {
                 System.out.println("Fejl: Genstanden kan ikke holdes i hånden.");
@@ -199,7 +214,7 @@ public class GameCli {
     }
 
     private void upgradeSlotsMenu() {
-        int extraSlots = readInt("Hvor mange ekstra pladser vil du købe (50 credits pr. stk.)? ");
+        int extraSlots = readInt("Hvor mange ekstra pladser vil du købe (100 credits pr. stk.)? ");
         if (facade.upgradeSlots(extraSlots)) {
             System.out.println(extraSlots + " nye pladser er låst op!");
         } else {

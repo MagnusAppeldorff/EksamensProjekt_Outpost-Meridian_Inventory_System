@@ -8,6 +8,6 @@ public class GeneralItems extends Item {
 
     @Override
     public String getDisplayedDetails() {
-        return name + " [" + category + " | Maks stak: " + maxStack + " | Vægt: " + weight + " kg] " + description;
+        return name + " [" + category + "] | Maks stak: " + maxStack + " | Vægt: " + weight + " kg | " + description;
     }
 }

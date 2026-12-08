@@ -79,13 +79,21 @@ public class GameFacade {
     public String getInventoryStatus() {
         double currentWeight = inventoryService.getCurrentWeight(inventory);
         int unlockedSlots = inventoryService.getUnlockedSlotsCount(inventory);
-        String mainHandName = (inventory.getMainHand() != null) ? inventory.getMainHand().getName() : "Tom";
-        String offHandName = (inventory.getOffHand() != null) ? inventory.getOffHand().getName() : "Tom";
 
-        return String.format(
-                "Credits: %d | Vægt: %.2f / %.2f kg | Oplåste pladser: %d / %d | Main Hand: %s | Off-Hand: %s",
-                inventory.getCredits(), currentWeight, inventory.getMAX_WEIGHT(),
-                unlockedSlots, inventory.getMAX_SLOTS(), mainHandName, offHandName
-        );
+        String mainHandName = "Tom";
+        if (inventory.getMainHand() != null) {
+            mainHandName = inventory.getMainHand().getName();
+        }
+
+        String offHandName = "Tom";
+        if (inventory.getOffHand() != null) {
+            offHandName = inventory.getOffHand().getName();
+        }
+
+        return "Credits: " + inventory.getCredits()
+                + " | Vægt: " + currentWeight + " / " + inventory.getMAX_WEIGHT() + " kg"
+                + " | Oplåste pladser: " + unlockedSlots + " / " + inventory.getMAX_SLOTS()
+                + " | Main Hand: " + mainHandName
+                + " | Off-Hand: " + offHandName;
     }
 }

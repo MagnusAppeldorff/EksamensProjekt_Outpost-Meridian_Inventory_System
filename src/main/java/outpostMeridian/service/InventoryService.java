@@ -20,7 +20,6 @@ public class InventoryService {
     public InventoryService(ItemRepository itemRepository, InventoryRepository inventoryRepository) {
         this.itemRepository = itemRepository;
         this.inventoryRepository = inventoryRepository;
-        // Henter alle 22 items fra databasen med det samme, når servicen oprettes
         this.availableItems = itemRepository.getAllItems();
     }
 
@@ -43,7 +42,6 @@ public class InventoryService {
             return false;
         }
 
-        // Tjek 1: Overstiger vægten maks på 60 kg?
         double addedWeight = item.getWeight() * amount;
         if (getCurrentWeight(inventory) + addedWeight > inventory.getMAX_WEIGHT()) {
             return false;
@@ -51,7 +49,6 @@ public class InventoryService {
 
         int remaining = amount;
 
-        // Tjek 2: Fyld op i eksisterende stakke først (hvis stackable)
         if (item.isStackable()) {
             for (InventorySlot slot : inventory.getSlots()) {
                 if (slot.isUnlocked() && !slot.isEmpty() && slot.getItem().getId() == item.getId()) {
@@ -68,7 +65,6 @@ public class InventoryService {
             }
         }
 
-        // Tjek 3: Læg resten i tomme, oplåste slots
         for (InventorySlot slot : inventory.getSlots()) {
             if (slot.isUnlocked() && slot.isEmpty()) {
                 int toAdd = Math.min(remaining, item.getMaxStack());
@@ -81,7 +77,7 @@ public class InventoryService {
             }
         }
 
-        return false; // Ikke nok ledige pladser
+        return false;
     }
 
     public boolean removeItem(Inventory inventory, int slotIndex, int amount) {

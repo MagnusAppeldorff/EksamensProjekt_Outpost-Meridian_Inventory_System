@@ -73,8 +73,8 @@ public class GameCli {
                 if (item.getCategory() == category) {
                     System.out.println(
                             "ID: " + item.getId()
-                                    + " | " + item.getDisplayedDetails()
-                                    + " | Værdi: " + item.getValue() + " Credits"
+                            + " | " + item.getDisplayedDetails()
+                            + " | Værdi: " + item.getValue() + " Credits"
                     );
                 }
             }

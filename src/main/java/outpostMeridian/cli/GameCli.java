@@ -117,7 +117,7 @@ public class GameCli {
                 double totalWeight = item.getWeight() * slot.getQuantity();
                 int totalValue = item.getValue() * slot.getQuantity();
                 System.out.println(
-                        item.getWeight()
+                        item.getName()
                         + " [" + item.getCategory() + "]"
                         + " | Antal: " + slot.getQuantity()
                         + " | Vægt: " + totalWeight + " kg"
@@ -232,7 +232,7 @@ public class GameCli {
         } else {
             for (InventorySlot slot : results) {
                 System.out.println(
-                        "Slot [" + (slot.getSlotIndex() + 1) + "] ("
+                        "Slot [" + slot.getSlotIndex() + "] ("
                         + slot.getQuantity() + "x) "
                         + slot.getItem().getDisplayedDetails()
                 );

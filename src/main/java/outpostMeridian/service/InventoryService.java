@@ -256,7 +256,7 @@ public class InventoryService {
         switch (equipment.getHandType()) {
             case TWO_HANDED:
                 inventory.setMainHand(equipment);
-                inventory.setOffHand(null);
+                inventory.setOffHand(equipment);
                 return true;
             case MAIN_HAND:
                 inventory.setMainHand(equipment);

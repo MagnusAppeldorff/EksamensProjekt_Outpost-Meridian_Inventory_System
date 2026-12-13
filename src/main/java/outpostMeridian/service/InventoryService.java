@@ -92,7 +92,16 @@ public class InventoryService {
 
         int newQuantity = slot.getQuantity() - amount;
         if (newQuantity == 0) {
+            Item removeItem = slot.getItem();
             slot.clear();
+
+            if (inventory.getMainHand() != null && inventory.getMainHand().equals(removeItem)) {
+                inventory.setMainHand(null);
+            }
+            if (inventory.getOffHand() != null && inventory.getOffHand().equals(removeItem)) {
+                inventory.setOffHand(null);
+            }
+
         } else {
             slot.setQuantity(newQuantity);
         }
@@ -126,7 +135,7 @@ public class InventoryService {
                 totalWeight += slot.getItem().getWeight() * slot.getQuantity();
             }
         }
-        return totalWeight;
+        return (double) Math.round(totalWeight * 100) / 100;
     }
 
     public int getUnlockedSlotsCount(Inventory inventory) {
@@ -198,37 +207,110 @@ public class InventoryService {
     }
 
     public void sortByName(Inventory inventory) {
-        inventory.getSlots().sort((s1, s2) -> {
-            if (s1.isUnlocked() != s2.isUnlocked()) return s1.isUnlocked() ? -1 : 1;
-            if (s1.isEmpty() && s2.isEmpty()) return 0;
-            if (s1.isEmpty()) return 1;
-            if (s2.isEmpty()) return -1;
-            return s1.getItem().getName().compareToIgnoreCase(s2.getItem().getName());
-        });
+        List<InventorySlot> slots = inventory.getSlots();
+
+        for (int i = 0; i < slots.size() - 1; i++) {
+            for (int j = 0; j < slots.size() - 1 - i; j++) {
+                InventorySlot current = slots.get(j);
+                InventorySlot next = slots.get(j + 1);
+
+                if (!current.isUnlocked() && next.isUnlocked()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (!current.isUnlocked() || !next.isUnlocked()) {
+                    continue;
+                }
+
+                if (current.isEmpty() && !next.isEmpty()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (current.isEmpty() || next.isEmpty()) {
+                    continue;
+                }
+
+                if (current.getItem().getName().compareToIgnoreCase(next.getItem().getDisplayedDetails()) > 0) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                }
+            }
+        }
         reindexSlots(inventory);
     }
 
     public void sortByWeight(Inventory inventory) {
-        inventory.getSlots().sort((s1, s2) -> {
-            if (s1.isUnlocked() != s2.isUnlocked()) return s1.isUnlocked() ? -1 : 1;
-            if (s1.isEmpty() && s2.isEmpty()) return 0;
-            if (s1.isEmpty()) return 1;
-            if (s2.isEmpty()) return -1;
-            double w1 = s1.getItem().getWeight() * s1.getQuantity();
-            double w2 = s2.getItem().getWeight() * s2.getQuantity();
-            return Double.compare(w1, w2);
-        });
+        List<InventorySlot> slots = inventory.getSlots();
+
+        for (int i = 0; i < slots.size() - 1; i++) {
+            for (int j = 0; j < slots.size() - 1 - i; j++) {
+                InventorySlot current = slots.get(j);
+                InventorySlot next = slots.get(j + 1);
+
+                if (!current.isUnlocked() && next.isUnlocked()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (!current.isUnlocked() || !next.isUnlocked()) {
+                    continue;
+                }
+
+                if (current.isEmpty() && !next.isEmpty()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (current.isEmpty() || next.isEmpty()) {
+                    continue;
+                }
+
+                double currentWeight = current.getItem().getWeight() * current.getQuantity();
+                double nextWeight = next.getItem().getWeight() * next.getQuantity();
+
+                if (currentWeight > nextWeight) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                }
+            }
+        }
         reindexSlots(inventory);
     }
 
     public void sortByCategory(Inventory inventory) {
-        inventory.getSlots().sort((s1, s2) -> {
-            if (s1.isUnlocked() != s2.isUnlocked()) return s1.isUnlocked() ? -1 : 1;
-            if (s1.isEmpty() && s2.isEmpty()) return 0;
-            if (s1.isEmpty()) return 1;
-            if (s2.isEmpty()) return -1;
-            return s1.getItem().getCategory().compareTo(s2.getItem().getCategory());
-        });
+        List<InventorySlot> slots = inventory.getSlots();
+
+        for (int i = 0; i < slots.size() - 1; i++) {
+            for (int j = 0; j < slots.size() - 1 - i; j++) {
+                InventorySlot current = slots.get(j);
+                InventorySlot next = slots.get(j + 1);
+
+                if (!current.isUnlocked() && next.isUnlocked()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (!current.isUnlocked() || !next.isUnlocked()) {
+                    continue;
+                }
+
+                if (current.isEmpty() && !next.isEmpty()) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                    continue;
+                }
+                if (current.isEmpty() || next.isEmpty()) {
+                    continue;
+                }
+
+                if (current.getItem().getCategory().compareTo(next.getItem().getCategory()) > 0) {
+                    slots.set(j, next);
+                    slots.set(j + 1, current);
+                }
+            }
+        }
         reindexSlots(inventory);
     }
 
@@ -259,6 +341,9 @@ public class InventoryService {
                 inventory.setOffHand(equipment);
                 return true;
             case MAIN_HAND:
+                if (inventory.getOffHand() !=null && inventory.getOffHand().getHandType() == HandType.TWO_HANDED) {
+                    inventory.setOffHand(null);
+                }
                 inventory.setMainHand(equipment);
                 return true;
             case OFF_HAND:

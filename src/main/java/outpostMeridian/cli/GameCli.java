@@ -23,8 +23,7 @@ public class GameCli {
         while (running) {
             printMainMenu();
             System.out.print("\nVælg en handling: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+            int choice = readInt();
 
             switch (choice) {
                 case 1:
@@ -130,12 +129,10 @@ public class GameCli {
     private void addItemMenu() {
         showAllDatabaseItems();
         System.out.print("\nIndtast ID på genstanden du vil tilføje: ");
-        int itemId = scanner.nextInt();
-        scanner.nextLine();
+        int itemId = readInt();
 
         System.out.print("Indtast antal: ");
-        int amount = scanner.nextInt();
-        scanner.nextLine();
+        int amount = readInt();
 
         if (facade.addItem(itemId, amount)) {
             System.out.println("Genstand(e) tilføjet til dit inventory!");
@@ -147,12 +144,10 @@ public class GameCli {
     private void removeItemMenu() {
         showInventory();
         System.out.print("\nIndtast slot-nummer du vil fjerne fra: ");
-        int slotIndex = scanner.nextInt();
-        scanner.nextLine();
+        int slotIndex = readInt();
 
         System.out.print("Indtast antal du vil fjerne: ");
-        int amount = scanner.nextInt();
-        scanner.nextLine();
+        int amount = readInt();
 
         if (facade.removeItem(slotIndex - 1, amount)) {
             System.out.println("Genstand(e) fjernet.");
@@ -164,12 +159,10 @@ public class GameCli {
     private void sellItemMenu() {
         showInventory();
         System.out.print("\nIndtast slot-nummer du vil sælge fra: ");
-        int slotIndex = scanner.nextInt();
-        scanner.nextLine();
+        int slotIndex = readInt();
 
         System.out.print("Indtast antal du vil sælge: ");
-        int amount = scanner.nextInt();
-        scanner.nextLine();
+        int amount = readInt();
 
         if (facade.sellItem(slotIndex - 1, amount)) {
             System.out.println("Genstand(e) solgt! Credits er tilføjet.");
@@ -186,8 +179,7 @@ public class GameCli {
         System.out.println("4. Sorter efter vægt");
         System.out.println("5. Sorter efter kategori");
         System.out.print("Vælg: ");
-        int choice = scanner.nextInt();
-        scanner.nextLine();
+        int choice = readInt();
 
         switch (choice) {
             case 1:
@@ -232,7 +224,7 @@ public class GameCli {
         } else {
             for (InventorySlot slot : results) {
                 System.out.println(
-                        "Slot [" + slot.getSlotIndex() + "] ("
+                        "Slot [" + (slot.getSlotIndex() + 1) + "] ("
                         + slot.getQuantity() + "x) "
                         + slot.getItem().getDisplayedDetails()
                 );
@@ -244,14 +236,12 @@ public class GameCli {
         System.out.println("\n1. Udstyr genstand fra slot");
         System.out.println("2. Afmonter alt håndudstyr");
         System.out.print("Vælg: ");
-        int choice = scanner.nextInt();
-        scanner.nextLine();
+        int choice = readInt();
 
         if (choice == 1) {
             showInventory();
             System.out.print("Indtast slot-nummer på udstyr: ");
-            int slotIndex = scanner.nextInt();
-            scanner.nextLine();
+            int slotIndex = readInt();
 
             if (facade.equipItem(slotIndex - 1)) {
                 System.out.println("Udstyr monteret i hånden!");
@@ -266,13 +256,23 @@ public class GameCli {
 
     private void upgradeSlotsMenu() {
         System.out.print("Hvor mange ekstra pladser vil du købe (100 credits pr. stk.)? ");
-        int extraSlots = scanner.nextInt();
-        scanner.nextLine();
+        int extraSlots = readInt();
 
         if (facade.upgradeSlots(extraSlots)) {
             System.out.println(extraSlots + " nye pladser er låst op!");
         } else {
             System.out.println("Fejl: Ikke nok credits eller grænsen på 160 pladser er nået.");
+        }
+    }
+
+    private int readInt() {
+        while (true) {
+            String input = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.print("Ugyldigt input. Indtast venligst et tal: ");
+            }
         }
     }
 }

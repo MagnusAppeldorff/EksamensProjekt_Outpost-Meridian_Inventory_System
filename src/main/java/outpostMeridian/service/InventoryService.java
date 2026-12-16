@@ -232,7 +232,7 @@ public class InventoryService {
                     continue;
                 }
 
-                if (current.getItem().getName().compareToIgnoreCase(next.getItem().getDisplayedDetails()) > 0) {
+                if (current.getItem().getName().compareToIgnoreCase(next.getItem().getName()) > 0) {
                     slots.set(j, next);
                     slots.set(j + 1, current);
                 }

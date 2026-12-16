@@ -12,11 +12,8 @@ public class GameFacade {
     private Inventory inventory;
     private InventoryService inventoryService;
 
-    public GameFacade(InventoryService inventoryService) {
-        this.inventoryService = inventoryService;
-        this.inventory = new Inventory();
-        this.inventoryService.loadInventory(this.inventory);
-    }
+
+
 
     public List<InventorySlot> getInventorySlots() {
         return inventory.getSlots();

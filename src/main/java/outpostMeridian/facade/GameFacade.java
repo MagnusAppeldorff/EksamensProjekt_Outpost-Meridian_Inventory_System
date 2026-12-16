@@ -12,9 +12,6 @@ public class GameFacade {
     private Inventory inventory;
     private InventoryService inventoryService;
 
-
-
-
     public List<InventorySlot> getInventorySlots() {
         return inventory.getSlots();
     }
